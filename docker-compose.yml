@@ -1,0 +1,67 @@
+version: "3.9"
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.1
+    container_name: es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200 >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.1
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+
+  messages-service:
+    build:
+      context: ./messages-service
+      dockerfile: Dockerfile
+    environment:
+      # Spring Boot 3 ES client
+      - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
+      # (no username/password because xpack security is disabled)
+      # Your app-specific props (rename to what your code expects if different)
+      - CHAT_API_KEY=${API_KEY}
+      - SERVER_PORT=8082
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-*}
+      - RATE_LIMIT_RPM=${RATE_LIMIT_RPM:-600}
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=40.0
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+
+  sessions-service:
+    build:
+      context: ./sessions-service
+      dockerfile: Dockerfile
+    environment:
+      - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
+      - CHAT_API_KEY=${API_KEY}
+      - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-*}
+      - RATE_LIMIT_RPM=${RATE_LIMIT_RPM:-600}
+      - SERVER_PORT=8081
+      - MESSAGES_BASE_URL=http://messages-service:8082
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=40.0
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      messages-service:
+        condition: service_started
+    ports:
+      - "8081:8081"

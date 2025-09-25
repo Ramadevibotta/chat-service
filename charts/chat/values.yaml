@@ -1,0 +1,16 @@
+global:
+  apiKey: "change-me"
+  corsAllowedOrigins: "*"
+  rateLimitRpm: 120
+
+elasticsearch:
+  image: docker.elastic.co/elasticsearch/elasticsearch:8.11.1
+  heap: 512m
+
+sessionsService:
+  image: sessions-service:latest
+  port: 8081
+
+messagesService:
+  image: messages-service:latest
+  port: 8082

@@ -1,0 +1,199 @@
+{
+  "info": {
+    "name": "Chat Microservices",
+    "_postman_id": "b1c1b4a0-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+    "description": "Collection for testing sessions-service and messages-service APIs (matches controllers).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "apiKey", "value": "dev-123456" },
+    { "key": "userId", "value": "u1" },
+    { "key": "sessionId", "value": "sess_123" }
+  ],
+  "item": [
+    {
+      "name": "Sessions Service (8081)",
+      "item": [
+        {
+          "name": "Create Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/sessions",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "sessions"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"title\": \"First Chat\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Session by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/sessions/{{sessionId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "sessions", "{{sessionId}}"]
+            }
+          }
+        },
+        {
+          "name": "List Sessions by userId (paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/sessions?userId={{userId}}&page=0&size=20",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "sessions"],
+              "query": [
+                { "key": "userId", "value": "{{userId}}" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rename Session",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/sessions/{{sessionId}}/rename",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "sessions", "{{sessionId}}", "rename"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Title\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Mark/Unmark Favorite",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/sessions/{{sessionId}}/favorite",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "sessions", "{{sessionId}}", "favorite"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"favorite\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Session (cascade messages)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8081/api/sessions/{{sessionId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "sessions", "{{sessionId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Messages Service (8082)",
+      "item": [
+        {
+          "name": "Add Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/messages",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "messages"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{sessionId}}\",\n  \"sender\": \"user\",\n  \"content\": \"Hello there!\",\n  \"context\": \"optional metadata\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Messages by Session (paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/messages?sessionId={{sessionId}}&page=0&size=20",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "messages"],
+              "query": [
+                { "key": "sessionId", "value": "{{sessionId}}" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Messages by Session",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "url": {
+              "raw": "http://localhost:8082/api/messages/by-session/{{sessionId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8082",
+              "path": ["api", "messages", "by-session", "{{sessionId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
